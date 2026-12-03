@@ -1,3 +1,7 @@
+## 3.0.0-dev.1
+
+- SnappyBlockCodec and SnappyFramedCodec expose independent block and framed APIs. Both check exact lengths and output limits before decoding. The framed adapter supports Dart streams.
+
 ## 0.2.2
 
 - Requires `blit` 0.2.1 and adds `package:snappy_neo/unsafe.dart`, an

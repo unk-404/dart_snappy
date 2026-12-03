@@ -304,3 +304,9 @@ its BSD-3-Clause test-data license (`testdata/corpus/LICENSE`).
 
 BSD-3-Clause. Snappy itself is Apache-2.0; this package is an independent pure
 Dart implementation of the format.
+
+## v3 byte API
+
+SnappyBlockCodec and SnappyFramedCodec expose independent block and framed APIs. Both check exact lengths and output limits before decoding. The framed adapter supports Dart streams.
+
+Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.

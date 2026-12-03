@@ -3,6 +3,8 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:blit/convert.dart';
+
 import 'format.dart';
 import 'varint.dart';
 
@@ -15,8 +17,13 @@ int uncompressedLengthFrom(Uint8List source) {
 }
 
 /// Decodes [source] into a newly allocated [Uint8List].
-Uint8List decompressBlock(Uint8List source) {
+Uint8List decompressBlock(
+  Uint8List source, {
+  int? expectedLength,
+  int? maxOutputLength,
+}) {
   final (expected, headerLength) = readVarint(source, 0);
+  checkBlockLength(expected, expectedLength, maxOutputLength);
   final buffer = Uint8List(expected + outputSlop);
   decodeBlock(source, headerLength, buffer, expected, outputSlop);
   return Uint8List.sublistView(buffer, 0, expected);
@@ -28,8 +35,13 @@ Uint8List decompressBlock(Uint8List source) {
 /// Exactly the declared number of bytes is written; spare capacity in
 /// [destination] is never touched. Returns the number of bytes written (the
 /// declared uncompressed length).
-int decompressBlockInto(Uint8List source, Uint8List destination) {
+int decompressBlockInto(
+  Uint8List source,
+  Uint8List destination, {
+  int? expectedLength,
+}) {
   final (expected, headerLength) = readVarint(source, 0);
+  checkBlockLength(expected, expectedLength, null);
   if (destination.length < expected) {
     throw ArgumentError.value(
       destination.length,
@@ -270,5 +282,13 @@ void copyFromOutput(Uint8List output, int op, int offset, int length) {
     final int chunk = written < length - written ? written : length - written;
     output.setRange(op + written, op + written + chunk, output, op);
     written += chunk;
+  }
+}
+
+void checkBlockLength(int length, int? expected, int? maximum) {
+  final limit = decodeLimit(expected, maximum);
+  checkDecodedLength(length, expected);
+  if (limit != null && length > limit) {
+    throw const FormatException('Snappy output exceeds the configured limit');
   }
 }

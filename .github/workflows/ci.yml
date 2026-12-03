@@ -4,7 +4,7 @@ on:
   push:
     # The repository's default branch is currently `master`; `main` is listed
     # so CI keeps running if the branch is renamed as the contract describes.
-    branches: [master, main]
+    branches: [master, main, v3-api-performance]
   pull_request:
 
 # Least privilege by default; the `bench` job opts into `contents: write` so it
@@ -155,7 +155,7 @@ jobs:
           echo "assets/benchmarks.svg: $(wc -c < assets/benchmarks.svg) bytes"
 
       - name: Commit the refreshed card
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/v3-api-performance')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

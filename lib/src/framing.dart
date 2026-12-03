@@ -365,8 +365,14 @@ int framedUncompressedLength(Uint8List source) => _parseChunks(source).$1;
 /// The chunk layout is validated and the output sized in a first pass, then
 /// every chunk is decoded straight into the final buffer, so a whole-buffer
 /// decode performs no intermediate copies.
-Uint8List decompressFramed(Uint8List source, {bool verifyChecksums = true}) {
+Uint8List decompressFramed(
+  Uint8List source, {
+  bool verifyChecksums = true,
+  int? expectedLength,
+  int? maxOutputLength,
+}) {
   final (int total, List<_ChunkRef> chunks) = _parseChunks(source);
+  decompressor.checkBlockLength(total, expectedLength, maxOutputLength);
   final out = Uint8List(total + outputSlop);
   _decodeChunks(
     source,
@@ -386,8 +392,10 @@ int decompressFramedInto(
   Uint8List source,
   Uint8List destination, {
   bool verifyChecksums = true,
+  int? expectedLength,
 }) {
   final (int total, List<_ChunkRef> chunks) = _parseChunks(source);
+  decompressor.checkBlockLength(total, expectedLength, null);
   if (destination.length < total) {
     throw ArgumentError.value(
       destination.length,

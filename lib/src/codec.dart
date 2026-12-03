@@ -5,6 +5,9 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:blit/convert.dart';
+
+import 'framing.dart';
 import 'compress.dart' as compressor;
 import 'decompress.dart' as decompressor;
 import 'snappy.dart';
@@ -109,4 +112,93 @@ final class _SnappyDecoderConverter extends Converter<List<int>, List<int>> {
 
   @override
   Uint8List convert(List<int> input) => Snappy.decompress(input);
+}
+
+/// A raw Snappy block, as used in Parquet data pages.
+final class SnappyBlockCodec with StatelessByteCodec {
+  const SnappyBlockCodec({this.level = 1});
+  final int level;
+
+  int maxEncodedLength(int sourceLength) =>
+      Snappy.maxCompressedLength(sourceLength);
+
+  @override
+  Uint8List encode(Uint8List input) =>
+      compressor.compressBlock(input, level: level);
+  @override
+  int encodeInto(Uint8List input, Uint8List output) {
+    _checkSeparate(input, output);
+    return compressor.compressBlockInto(input, output, level: level);
+  }
+
+  @override
+  Uint8List decode(
+    Uint8List input, {
+    int? expectedLength,
+    int? maxOutputLength,
+  }) => decompressor.decompressBlock(
+    input,
+    expectedLength: expectedLength,
+    maxOutputLength: maxOutputLength,
+  );
+  @override
+  int decodeInto(Uint8List input, Uint8List output, {int? expectedLength}) {
+    _checkSeparate(input, output);
+    return decompressor.decompressBlockInto(
+      input,
+      output,
+      expectedLength: expectedLength,
+    );
+  }
+}
+
+/// A complete Snappy framed stream, with optional CRC32C verification.
+final class SnappyFramedCodec with StatelessByteCodec {
+  const SnappyFramedCodec({this.level = 1, this.verifyChecksums = true});
+  final int level;
+  final bool verifyChecksums;
+  SnappyFramingCodec asDartCodec() =>
+      SnappyFramingCodec(level: level, verifyChecksums: verifyChecksums);
+  int maxEncodedLength(int sourceLength) =>
+      SnappyFraming.maxCompressedLength(sourceLength);
+
+  @override
+  Uint8List encode(Uint8List input) => compressFramed(input, level: level);
+  @override
+  int encodeInto(Uint8List input, Uint8List output) {
+    _checkSeparate(input, output);
+    return compressFramedInto(input, output, level: level);
+  }
+
+  @override
+  Uint8List decode(
+    Uint8List input, {
+    int? expectedLength,
+    int? maxOutputLength,
+  }) => decompressFramed(
+    input,
+    expectedLength: expectedLength,
+    maxOutputLength: maxOutputLength,
+    verifyChecksums: verifyChecksums,
+  );
+  @override
+  int decodeInto(Uint8List input, Uint8List output, {int? expectedLength}) {
+    _checkSeparate(input, output);
+    return decompressFramedInto(
+      input,
+      output,
+      expectedLength: expectedLength,
+      verifyChecksums: verifyChecksums,
+    );
+  }
+}
+
+void _checkSeparate(Uint8List input, Uint8List output) {
+  if (input.isNotEmpty &&
+      output.isNotEmpty &&
+      input.buffer == output.buffer &&
+      input.offsetInBytes < output.offsetInBytes + output.length &&
+      output.offsetInBytes < input.offsetInBytes + input.length) {
+    throw ArgumentError('Overlapping Snappy input and output views');
+  }
 }
