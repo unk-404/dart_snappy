@@ -209,6 +209,7 @@ typedef _ChunkRef = (
   int payloadEnd,
   int expected,
   int checksum,
+  int headerLength,
 );
 
 /// Validates the chunk layout of [source] and returns the total uncompressed
@@ -261,7 +262,7 @@ typedef _ChunkRef = (
           payloadStart + 4,
           payloadEnd,
         );
-        final (int expected, _) = readVarint(block, 0);
+        final (int expected, int headerLength) = readVarint(block, 0);
         if (expected > _maxChunkSize) {
           throw const FormatException(
             'snappy framing: chunk expands beyond the 64 KiB limit',
@@ -273,6 +274,7 @@ typedef _ChunkRef = (
           payloadEnd,
           expected,
           _readUint32(source, payloadStart),
+          headerLength,
         ));
         total += expected;
       case _chunkUncompressed:
@@ -293,6 +295,7 @@ typedef _ChunkRef = (
           payloadEnd,
           dataLength,
           _readUint32(source, payloadStart),
+          0,
         ));
         total += dataLength;
       case _chunkPadding:
@@ -328,14 +331,14 @@ void _decodeChunks(
   required int overCopy,
 }) {
   var op = 0;
-  for (final (type, payloadStart, payloadEnd, expected, checksum) in chunks) {
+  for (final (type, payloadStart, payloadEnd, expected, checksum, blockStart)
+      in chunks) {
     if (type == _chunkCompressed) {
       final Uint8List block = Uint8List.sublistView(
         source,
         payloadStart + 4,
         payloadEnd,
       );
-      final (_, int blockStart) = readVarint(block, 0);
       decompressor.decodeBlockInto(
         block,
         blockStart,
@@ -403,13 +406,12 @@ int decompressFramedInto(
       'must be at least $total bytes for this stream',
     );
   }
-  final int spare = destination.length - total;
   _decodeChunks(
     source,
     chunks,
     destination,
     verifyChecksums: verifyChecksums,
-    overCopy: spare < outputSlop ? spare : outputSlop,
+    overCopy: 0,
   );
   return total;
 }
