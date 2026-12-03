@@ -1,5 +1,6 @@
-## 3.0.0-dev.1
+## 3.0.0
 
+- **Breaking:** The default import exposes the v3 byte codec API. Existing v0.2 callers can migrate by importing `package:snappy_neo/compat.dart`.
 - SnappyBlockCodec and SnappyFramedCodec expose independent block and framed APIs. Both check exact lengths and output limits before decoding. The framed adapter supports Dart streams.
 
 ## 0.2.2

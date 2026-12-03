@@ -43,7 +43,7 @@ compression format: fast, allocation-light, and with no native dependencies.
 
 ## Status
 
-`0.1.1` implements the block format and the [framing format][framing]: stream
+The package implements the block format and the [framing format][framing]: stream
 identifier, compressed/uncompressed/padding/skippable chunks, masked CRC-32C
 verification, 64 KiB chunking and streaming encoders and decoders.
 
