@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:blit/blit_buffer.dart';
 import 'package:snappy_neo/blit.dart';
-import 'package:snappy_neo/snappy_neo.dart';
+import 'package:snappy_neo/compat.dart';
 import 'package:test/test.dart';
 
 import 'support/test_data.dart';

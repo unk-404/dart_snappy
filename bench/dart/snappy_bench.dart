@@ -21,7 +21,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:benchmark_test/benchmark_test.dart';
-import 'package:snappy_neo/snappy_neo.dart';
+import 'package:snappy_neo/compat.dart';
 import 'package:test/test.dart';
 
 /// Corpus files, in the fixed order used by the report and the Rust oracle.

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:snappy_neo/snappy_neo.dart';
+import 'package:snappy_neo/compat.dart';
 
 void main() {
   final source = Uint8List.fromList(utf8.encode('snappy ' * 100));

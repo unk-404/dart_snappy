@@ -3,7 +3,7 @@ library;
 
 import 'dart:io';
 
-import 'package:snappy_neo/snappy_neo.dart';
+import 'package:snappy_neo/compat.dart';
 import 'package:test/test.dart';
 
 /// Reference streams produced by the Rust `snap` crate:

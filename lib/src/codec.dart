@@ -159,6 +159,9 @@ final class SnappyFramedCodec with StatelessByteCodec {
   final bool verifyChecksums;
   SnappyFramingCodec asDartCodec() =>
       SnappyFramingCodec(level: level, verifyChecksums: verifyChecksums);
+  Converter<List<int>, List<int>> get streamEncoder => asDartCodec().encoder;
+  Converter<List<int>, List<int>> get streamDecoder => asDartCodec().decoder;
+
   int maxEncodedLength(int sourceLength) =>
       SnappyFraming.maxCompressedLength(sourceLength);
 

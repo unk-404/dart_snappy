@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:blit/unsafe.dart';
-import 'package:snappy_neo/snappy_neo.dart';
+import 'package:snappy_neo/compat.dart';
 import 'package:snappy_neo/unsafe.dart';
 import 'package:test/test.dart';
 

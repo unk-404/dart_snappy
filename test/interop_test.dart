@@ -3,7 +3,7 @@ library;
 
 import 'dart:io';
 
-import 'package:snappy_neo/snappy_neo.dart';
+import 'package:snappy_neo/compat.dart';
 import 'package:test/test.dart';
 
 /// Bidirectional cross-check against the Rust `snap` reference implementation.

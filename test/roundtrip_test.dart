@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:snappy_neo/snappy_neo.dart';
+import 'package:snappy_neo/compat.dart';
 import 'package:test/test.dart';
 
 import 'support/test_data.dart';

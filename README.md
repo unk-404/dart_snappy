@@ -1,5 +1,23 @@
 # snappy_neo
 
+## v3 byte API
+SnappyBlockCodec and SnappyFramedCodec expose independent block and framed APIs. Both check exact lengths and output limits before decoding. The framed adapter supports Dart streams.
+
+Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.
+
+```dart
+import 'dart:typed_data';
+import 'package:snappy_neo/snappy_neo.dart';
+
+Uint8List roundTrip(Uint8List input) {
+  const codec = SnappyBlockCodec();
+  final compressed = codec.encode(input);
+  return codec.decode(compressed, expectedLength: input.length);
+}
+```
+
+The v0.2 APIs used in the examples below are available from `package:snappy_neo/compat.dart`.
+
 [![CI](https://github.com/unk-404/dart_snappy/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/unk-404/dart_snappy/actions/workflows/ci.yml)
 
 A pure Dart implementation of [Google's Snappy](https://github.com/google/snappy)
@@ -34,7 +52,7 @@ verification, 64 KiB chunking and streaming encoders and decoders.
 ## Usage
 
 ```dart
-import 'package:snappy_neo/snappy_neo.dart';
+import 'package:snappy_neo/compat.dart';
 
 final compressed = Snappy.compress(bytes);            // Uint8List
 final restored = Snappy.decompress(compressed);       // Uint8List
@@ -73,7 +91,7 @@ decoder.decodeInto(compressed, payload);   // returns the byte count
 
 ```dart
 import 'dart:convert';
-import 'package:snappy_neo/snappy_neo.dart';
+import 'package:snappy_neo/compat.dart';
 
 const codec = SnappyCodec();
 final encoded = codec.encode(utf8.encode('hello'));
@@ -304,9 +322,3 @@ its BSD-3-Clause test-data license (`testdata/corpus/LICENSE`).
 
 BSD-3-Clause. Snappy itself is Apache-2.0; this package is an independent pure
 Dart implementation of the format.
-
-## v3 byte API
-
-SnappyBlockCodec and SnappyFramedCodec expose independent block and framed APIs. Both check exact lengths and output limits before decoding. The framed adapter supports Dart streams.
-
-Each codec exposes `encode`, `decode`, `encodeInto` and `decodeInto`. Into operations accept the input first and return the written byte count. Use `openSession()` for a sequence of independent blocks or frames and close it when done. A decoder checks `expectedLength` for exact equality and enforces `maxOutputLength` across the entire input.
